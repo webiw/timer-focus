@@ -126,6 +126,10 @@
     $('minbtn').addEventListener('click',()=>{$('card').classList.toggle('compact');});
     function adjustMinutes(sign,evt){const mod=evt||{};let d=1;if(mod.altKey)d=0.1;if(mod.shiftKey)d=5;if(mod.ctrlKey||mod.metaKey)d=10;d=sign*d;const newT=Math.max(0.1,(parseFloat($('total').value)||0)+d);$('total').value=newT.toString();if(running){endAt+=d*60000;}else if(totalMs>0){totalMs=Math.max(0,totalMs+d*60000);}tick();}
     $('plusBtn').addEventListener('click',e=>adjustMinutes(+1,e));$('minusBtn').addEventListener('click',e=>adjustMinutes(-1,e));
+    // Tab title countdown. Driven by a Worker because rAF stops and timers are throttled in background tabs.
+    const BASE_TITLE='Timer Focus';
+    function updateTitle(){let t=BASE_TITLE;if(running){t=`${fmt(endAt-Date.now())} - ${BASE_TITLE}`;}else if(endAt){t=`Time's up - ${BASE_TITLE}`;}else if(totalMs>0){t=`⏸ ${fmt(totalMs)} - ${BASE_TITLE}`;}if(document.title!==t)document.title=t;}
+    try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'],{type:'text/javascript'})));w.onmessage=updateTitle;}catch(_){setInterval(updateTitle,250);}
   </script>
 </body>
 </html>
